@@ -37,7 +37,7 @@ export default async function AdminLayout({
     <div className="flex min-h-screen">
       <aside className="w-64 shrink-0 border-r bg-background">
         <div className="flex h-16 items-center border-b px-4">
-          <span className="font-semibold">Comfy Admin</span>
+          <span className="font-semibold">Comfy</span>
         </div>
         <AdminSidebar />
       </aside>
@@ -45,7 +45,7 @@ export default async function AdminLayout({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between gap-4 border-b px-6">
           <span className="truncate text-sm text-muted-foreground">
-            {context.hotel?.name ?? context.email}
+            {context.hotel?.name ?? "Admin"}
           </span>
           <form action={logout}>
             <Button variant="outline" size="sm" type="submit">

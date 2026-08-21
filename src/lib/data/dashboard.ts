@@ -65,7 +65,7 @@ type RawBooking = {
 // PostgREST returns a to-one embed as an object, but falls back to an array when
 // it cannot infer cardinality — which it can't always do through the composite
 // (room_id, hotel_id, room_type_id) foreign key on bookings.
-function one<T>(value: T | T[] | null | undefined): T | null {
+export function one<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null
   return value ?? null
 }

@@ -4,7 +4,11 @@ import { ArrowRight } from "lucide-react"
 import { badgeVariants } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
-import type { BookingStatus, PaymentStatus } from "@/lib/data/dashboard"
+import type {
+  BookingStatus,
+  PaymentStatus,
+  RoomStatus,
+} from "@/lib/data/dashboard"
 
 type BadgeVariant = "default" | "secondary" | "outline" | "destructive" | "ghost"
 
@@ -29,14 +33,35 @@ const PAYMENT_STATUS: Record<
   failed: { label: "Failed", variant: "destructive" },
 }
 
+const ROOM_STATUS: Record<RoomStatus, { label: string; variant: BadgeVariant }> =
+  {
+    available: { label: "Available", variant: "secondary" },
+    occupied: { label: "Occupied", variant: "default" },
+    maintenance: { label: "Maintenance", variant: "outline" },
+    out_of_order: { label: "Out of order", variant: "destructive" },
+  }
+
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   const { label, variant } = BOOKING_STATUS[status]
   return <span className={cn(badgeVariants({ variant }))}>{label}</span>
 }
 
+export function bookingStatusLabel(status: BookingStatus) {
+  return BOOKING_STATUS[status].label
+}
+
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   const { label, variant } = PAYMENT_STATUS[status]
   return <span className={cn(badgeVariants({ variant }))}>{label}</span>
+}
+
+export function RoomStatusBadge({ status }: { status: RoomStatus }) {
+  const { label, variant } = ROOM_STATUS[status]
+  return <span className={cn(badgeVariants({ variant }))}>{label}</span>
+}
+
+export function roomStatusLabel(status: RoomStatus) {
+  return ROOM_STATUS[status].label
 }
 
 export function Section({

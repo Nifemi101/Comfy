@@ -9,7 +9,7 @@ import {
   Users,
   CreditCard,
   Image as ImageIcon,
-  Sparkles,
+  ConciergeBell,
   Settings,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -21,7 +21,7 @@ const navItems = [
   { href: '/admin/guests', label: 'Guests', icon: Users },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
-  { href: '/admin/amenities', label: 'Amenities', icon: Sparkles },
+  { href: '/admin/amenities', label: 'Amenities', icon: ConciergeBell, },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 

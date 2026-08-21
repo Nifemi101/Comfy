@@ -148,3 +148,9 @@ export function formatClockTime(time: string | null) {
 export function bookingReference(id: string) {
   return `BK-${id.slice(0, 8).toUpperCase()}`
 }
+
+export function nightsBetween(checkIn: string, checkOut: string) {
+  const ms =
+    Date.parse(`${checkOut}T00:00:00Z`) - Date.parse(`${checkIn}T00:00:00Z`)
+  return Math.round(ms / 86_400_000)
+}
