@@ -37,7 +37,7 @@ export function RoomForm({ roomTypes }: { roomTypes: RoomTypeRow[] }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button size="sm" />}>
         <Plus className="size-4" />
-        Add room type
+        Add room
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

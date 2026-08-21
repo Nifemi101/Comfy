@@ -45,7 +45,7 @@ export default async function AdminLayout({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between gap-4 border-b px-6">
           <span className="truncate text-sm text-muted-foreground">
-            {context.hotel?.name ?? "Admin"}
+            Admin Dashboard
           </span>
           <form action={logout}>
             <Button variant="outline" size="sm" type="submit">
