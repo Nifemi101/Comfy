@@ -6,6 +6,13 @@ import { checkInBooking } from "@/lib/actions/bookings"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Dialog,
   DialogContent,
   DialogFooter,
@@ -52,23 +59,19 @@ export function CheckInDialog({
           <input type="hidden" name="booking_id" value={bookingId} />
           <div className="space-y-2">
             <Label htmlFor="room_id">Room</Label>
-            <select
-              id="room_id"
-              name="room_id"
-              required
-              defaultValue=""
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <option value="" disabled>
-                Select a room
-              </option>
-              {availableRooms.map((room) => (
-                <option key={room.id} value={room.id}>
-                  Room {room.room_number}
-                  {room.floor != null ? ` · Floor ${room.floor}` : ""}
-                </option>
-              ))}
-            </select>
+            <Select name="room_id" required>
+              <SelectTrigger id="room_id" className="w-full">
+                <SelectValue placeholder="Select a room" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableRooms.map((room) => (
+                  <SelectItem key={room.id} value={room.id}>
+                    Room {room.room_number}
+                    {room.floor != null ? ` · Floor ${room.floor}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
           <DialogFooter>
