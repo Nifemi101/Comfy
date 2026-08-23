@@ -1,12 +1,8 @@
 import { createClient } from "@/lib/supabase/server"
 import { one, type RoomStatus } from "./dashboard"
+import { ROOM_STATUSES } from "@/lib/constants/room-status"
 
-export const ROOM_STATUSES: readonly RoomStatus[] = [
-  "available",
-  "occupied",
-  "maintenance",
-  "out_of_order",
-]
+export { ROOM_STATUSES }
 
 export type RoomOccupant = {
   bookingId: string

@@ -4,17 +4,23 @@ import {
 } from "@/components/admin/dashboard/primitives"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { BookingActions } from "./booking-actions"
+import { BookingPaymentsPanel } from "@/components/admin/payments/booking-payments-panel"
 import type { BookingDetail as BookingDetailType } from "@/lib/data/bookings"
 import type { AvailableRoom } from "@/lib/data/rooms"
-import { bookingReference, formatCurrency, formatDateLong, nightsBetween } from "@/lib/format"
+import type { BookingPayment } from "@/lib/data/payments"
+import { bookingReference, formatDateLong, nightsBetween } from "@/lib/format"
 
 export function BookingDetail({
   booking,
   availableRooms,
+  payments,
+  totalPaid,
   currency,
 }: {
   booking: BookingDetailType
   availableRooms: AvailableRoom[]
+  payments: BookingPayment[]
+  totalPaid: number
   currency: string
 }) {
   const nights = nightsBetween(booking.check_in, booking.check_out)
@@ -71,17 +77,15 @@ export function BookingDetail({
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Payment</CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Total amount</span>
-            <span className="text-lg font-semibold tabular-nums">
-              {formatCurrency(booking.total_amount, currency)}
-            </span>
-          </CardContent>
-        </Card>
+        <div className="md:col-span-2">
+          <BookingPaymentsPanel
+            bookingId={booking.id}
+            payments={payments}
+            totalPaid={totalPaid}
+            totalAmount={booking.total_amount}
+            currency={currency}
+          />
+        </div>
       </div>
     </div>
   )

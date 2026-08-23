@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { getAdminContext } from "@/lib/data/dashboard"
 import { getBookingById } from "@/lib/data/bookings"
 import { getAvailableRoomsForType } from "@/lib/data/rooms"
+import { getBookingPayments } from "@/lib/data/payments"
 import { BookingDetail } from "@/components/admin/bookings/booking-detail"
 
 export default async function BookingDetailPage({
@@ -16,11 +17,20 @@ export default async function BookingDetailPage({
   const booking = await getBookingById(context.hotel.id, id)
   if (!booking) notFound()
 
-  const availableRooms = booking.room_type
-    ? await getAvailableRoomsForType(context.hotel.id, booking.room_type.id)
-    : []
+  const [availableRooms, { rows: payments, totalPaid }] = await Promise.all([
+    booking.room_type
+      ? getAvailableRoomsForType(context.hotel.id, booking.room_type.id)
+      : Promise.resolve([]),
+    getBookingPayments(booking.id),
+  ])
 
   return (
-    <BookingDetail booking={booking} availableRooms={availableRooms} currency={context.currency} />
+    <BookingDetail
+      booking={booking}
+      availableRooms={availableRooms}
+      payments={payments}
+      totalPaid={totalPaid}
+      currency={context.currency}
+    />
   )
 }

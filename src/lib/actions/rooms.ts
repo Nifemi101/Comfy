@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getAdminContext } from "@/lib/data/dashboard"
 import { roomSchema } from "@/lib/validations/room"
 import { revalidatePath } from "next/cache"
+import type { RoomStatus } from "@/lib/data/dashboard"
 
 export async function createRoom(prevState: unknown, formData: FormData) {
   const context = await getAdminContext()
@@ -43,3 +44,23 @@ export async function createRoom(prevState: unknown, formData: FormData) {
   revalidatePath("/admin/rooms")
   return { success: true }
 }
+
+export async function updateRoomStatus(roomId: string, status: RoomStatus) {
+  const context = await getAdminContext()
+  if (!context?.isAdmin || !context.hotel) {
+    return { error: "Not authorized." }
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from("rooms")
+    .update({ status })
+    .eq("id", roomId)
+    .eq("hotel_id", context.hotel.id)
+
+  if (error) return { error: error.message }
+
+  revalidatePath("/admin/rooms")
+  revalidatePath("/admin")
+  return { success: true }
+};

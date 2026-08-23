@@ -2,9 +2,9 @@ import Link from "next/link"
 
 import {
   EmptyState,
-  RoomStatusBadge,
   roomStatusLabel,
 } from "@/components/admin/dashboard/primitives"
+import { RoomStatusSelect } from "./room-status-select"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import type { RoomStatus } from "@/lib/data/dashboard"
@@ -124,7 +124,7 @@ function RoomsTable({
                   : formatCurrency(room.base_price, currency)}
               </td>
               <td className="py-2.5 align-top">
-                <RoomStatusBadge status={room.status} />
+                <RoomStatusSelect roomId={room.id} status={room.status} />
               </td>
             </tr>
           ))}
@@ -157,7 +157,7 @@ export function RoomsList({
             <EmptyState>
               {status ? (
                 <>
-                  No rooms are marked “{roomStatusLabel(status)}”.{" "}
+                  No rooms are marked "{roomStatusLabel(status)}".{" "}
                   <Link
                     href="/admin/rooms"
                     className="underline underline-offset-4 hover:text-foreground"
