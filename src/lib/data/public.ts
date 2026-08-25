@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { createClient } from "@/lib/supabase/server"
 
 export type PublicHotel = {
@@ -7,7 +8,7 @@ export type PublicHotel = {
   currency: string
 }
 
-export async function getPublicHotel(): Promise<PublicHotel | null> {
+export const getPublicHotel = cache(async (): Promise<PublicHotel | null> => {
   const supabase = await createClient()
 
   const { data: hotel } = await supabase
@@ -26,7 +27,7 @@ export async function getPublicHotel(): Promise<PublicHotel | null> {
     .maybeSingle()
 
   return { ...hotel, currency: settings?.currency ?? "NGN" }
-}
+})
 
 export type PublicRoomType = {
   id: string
@@ -48,20 +49,14 @@ type RawPublicRoomType = {
   room_images: { url: string; is_cover: boolean; sort_order: number }[] | null
 }
 
-export async function getPublicRoomTypes(hotelId: string): Promise<PublicRoomType[]> {
-  const supabase = await createClient()
+const ROOM_TYPE_SELECT =
+  "id,name,description,base_price,capacity,bed_type,room_images(url,is_cover,sort_order)"
 
-  const { data, error } = await supabase
-    .from("room_types")
-    .select(
-      "id,name,description,base_price,capacity,bed_type,room_images(url,is_cover,sort_order)"
-    )
-    .eq("hotel_id", hotelId)
-    .order("base_price", { ascending: true })
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-  if (error) throw new Error(`Failed to load rooms: ${error.message}`)
-
-  return ((data ?? []) as unknown as RawPublicRoomType[]).map((rt) => ({
+function mapRoomType(rt: RawPublicRoomType): PublicRoomType {
+  return {
     id: rt.id,
     name: rt.name,
     description: rt.description,
@@ -72,5 +67,43 @@ export async function getPublicRoomTypes(hotelId: string): Promise<PublicRoomTyp
       .slice()
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((img) => ({ url: img.url, is_cover: img.is_cover })),
-  }))
+  }
 }
+
+export const getPublicRoomTypes = cache(
+  async (hotelId: string): Promise<PublicRoomType[]> => {
+    const supabase = await createClient()
+
+    const { data, error } = await supabase
+      .from("room_types")
+      .select(ROOM_TYPE_SELECT)
+      .eq("hotel_id", hotelId)
+      .order("base_price", { ascending: true })
+
+    if (error) throw new Error(`Failed to load rooms: ${error.message}`)
+
+    return ((data ?? []) as unknown as RawPublicRoomType[]).map(mapRoomType)
+  }
+)
+
+export const getPublicRoomType = cache(
+  async (hotelId: string, id: string): Promise<PublicRoomType | null> => {
+    // Postgres rejects a malformed uuid with a cast error, which would surface as a
+    // 500 rather than the 404 a bad URL deserves.
+    if (!UUID_PATTERN.test(id)) return null
+
+    const supabase = await createClient()
+
+    const { data, error } = await supabase
+      .from("room_types")
+      .select(ROOM_TYPE_SELECT)
+      .eq("hotel_id", hotelId)
+      .eq("id", id)
+      .maybeSingle()
+
+    if (error) throw new Error(`Failed to load room: ${error.message}`)
+    if (!data) return null
+
+    return mapRoomType(data as unknown as RawPublicRoomType)
+  }
+)
