@@ -1,8 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
-import { RoomImagePlaceholder } from "@/components/public/room-image-placeholder"
 import { RoomTypeCard } from "@/components/public/room-type-card"
 import { getPublicHotel, getPublicRoomTypes } from "@/lib/data/public"
+import heroImage from "../img/lobby.jpg"
 
 export default async function HomePage() {
   const hotel = await getPublicHotel()
@@ -20,28 +20,21 @@ export default async function HomePage() {
 
   const roomTypes = await getPublicRoomTypes(hotel.id)
 
-  // Highest-priced room stands in as the hero image until a dedicated
-  // hotel-photography system (the deferred Gallery work) exists.
-  const heroRoom = roomTypes[roomTypes.length - 1] ?? null
-  const heroCover = heroRoom?.images.find((img) => img.is_cover) ?? heroRoom?.images[0] ?? null
   const featuredRooms = roomTypes.slice(0, 3)
   const location = [hotel.city, hotel.country].filter(Boolean).join(", ")
 
   return (
     <div>
       <section className="relative flex h-[85vh] min-h-[520px] items-end overflow-hidden bg-muted">
-        {heroCover ? (
-          <Image
-            src={heroCover.url}
-            alt={hotel.name}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        ) : (
-          <RoomImagePlaceholder />
-        )}
+        <Image
+          src={heroImage}
+          alt={hotel.name}
+          fill
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="relative mx-auto w-full max-w-6xl px-6 pb-16">
           <p className="text-[11px] uppercase tracking-[0.22em] text-white/70">
