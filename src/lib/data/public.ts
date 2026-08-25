@@ -5,6 +5,11 @@ export type PublicHotel = {
   id: string
   name: string
   description: string | null
+  address: string | null
+  city: string | null
+  country: string | null
+  phone: string | null
+  email: string | null
   currency: string
 }
 
@@ -13,7 +18,7 @@ export const getPublicHotel = cache(async (): Promise<PublicHotel | null> => {
 
   const { data: hotel } = await supabase
     .from("hotels")
-    .select("id,name,description")
+    .select("id,name,description,address,city,country,phone,email")
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle()
@@ -88,8 +93,6 @@ export const getPublicRoomTypes = cache(
 
 export const getPublicRoomType = cache(
   async (hotelId: string, id: string): Promise<PublicRoomType | null> => {
-    // Postgres rejects a malformed uuid with a cast error, which would surface as a
-    // 500 rather than the 404 a bad URL deserves.
     if (!UUID_PATTERN.test(id)) return null
 
     const supabase = await createClient()

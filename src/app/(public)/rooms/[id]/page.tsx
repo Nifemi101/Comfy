@@ -106,6 +106,13 @@ export default async function RoomDetailPage({ params }: RoomPageProps) {
             />
             {room.bed_type ? <SpecRow label="Bed" value={room.bed_type} /> : null}
           </dl>
+
+          <Link
+            href={`/booking?room=${room.id}`}
+            className="mt-8 flex w-full items-center justify-center bg-foreground py-4 text-[11px] font-medium uppercase tracking-[0.16em] text-background transition-opacity hover:opacity-90"
+          >
+            Book now
+          </Link>
         </div>
       </div>
 
