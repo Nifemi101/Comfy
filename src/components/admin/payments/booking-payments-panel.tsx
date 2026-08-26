@@ -39,7 +39,7 @@ export function BookingPaymentsPanel({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-sm font-medium">Payments</CardTitle>
         <RecordPaymentForm bookingId={bookingId} balanceDue={balanceDue} />
       </CardHeader>
@@ -60,15 +60,24 @@ export function BookingPaymentsPanel({
         ) : (
           <ul className="divide-y">
             {payments.map((p) => (
-              <li key={p.id} className="flex items-center justify-between py-2 text-sm">
-                <div>
+              // flex-col below sm:, row above it — same shape as the table→card
+              // split on the other admin pages, just at component scale instead
+              // of full-page scale. min-w-0 + break-words on the reference line
+              // is the same fix as the layout.tsx flex-shrink bug: without it, a
+              // long unbroken reference string (a transaction ID with no spaces)
+              // can force this row wider than the screen with nowhere to wrap.
+              <li
+                key={p.id}
+                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+              >
+                <div className="min-w-0">
                   <p className="font-medium tabular-nums">{formatCurrency(p.amount, currency)}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs break-words text-muted-foreground">
                     {p.method ?? "—"} · {formatDateShort(p.created_at.slice(0, 10))}
                     {p.reference ? ` · ${p.reference}` : ""}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-muted-foreground">{STATUS_LABEL[p.status]}</span>
                   {p.status === "paid" ? (
                     <Button

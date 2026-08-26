@@ -129,6 +129,34 @@ function GuestsTable({ rows, currency }: { rows: GuestListRow[]; currency: strin
   )
 }
 
+function GuestCard({ guest, currency }: { guest: GuestListRow; currency: string }) {
+  return (
+    <div className="rounded-xl border p-4">
+      <p className="font-medium">{guest.full_name}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{guest.email}</p>
+      {guest.phone ? (
+        <p className="text-xs text-muted-foreground">{guest.phone}</p>
+      ) : null}
+
+      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>
+          {guest.bookings_count} {guest.bookings_count === 1 ? "booking" : "bookings"}
+        </span>
+        <span>
+          {guest.last_stay ? `Last stay ${formatDateShort(guest.last_stay)}` : "No stays yet"}
+        </span>
+      </div>
+
+      <div className="mt-2 flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">Total spent</span>
+        <span className="text-sm font-medium tabular-nums">
+          {formatCurrency(guest.total_spent, currency)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function GuestsList({
   rows,
   total,
@@ -148,9 +176,9 @@ export function GuestsList({
         <SearchForm q={q} />
       </div>
 
-      <Card>
-        <CardContent>
-          {rows.length === 0 ? (
+      {rows.length === 0 ? (
+        <Card>
+          <CardContent>
             <EmptyState>
               {q ? (
                 <>
@@ -163,11 +191,23 @@ export function GuestsList({
                 "No guests yet. They will appear here once bookings come in."
               )}
             </EmptyState>
-          ) : (
-            <GuestsTable rows={rows} currency={currency} />
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <Card className="hidden md:block">
+            <CardContent>
+              <GuestsTable rows={rows} currency={currency} />
+            </CardContent>
+          </Card>
+
+          <div className="space-y-3 md:hidden">
+            {rows.map((guest) => (
+              <GuestCard key={guest.id} guest={guest} currency={currency} />
+            ))}
+          </div>
+        </>
+      )}
 
       <Pagination q={q} page={page} total={total} />
     </div>

@@ -63,14 +63,14 @@ export default async function AdminDashboardPage() {
 
       <KpiCards data={data} currency={context.currency} />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <RevenueChart series={data.revenueSeries} currency={context.currency} />
-        </div>
+      {/* xl:grid-cols-[2fr_1fr] keeps Revenue and Occupancy grouped as a pair
+          at every width — 1 column (stacked) below 1280px, side by side above it. */}
+      <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
+        <RevenueChart series={data.revenueSeries} currency={context.currency} />
         <OccupancyCard rooms={data.rooms} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <TurnoverCard
           title="Today’s check-ins"
           rows={data.arrivals}
@@ -87,7 +87,7 @@ export default async function AdminDashboardPage() {
 
       <RecentBookings rows={data.recentBookings} currency={context.currency} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <PendingBookings pending={data.pending} />
         <RoomStatusCard rooms={data.rooms} />
       </div>

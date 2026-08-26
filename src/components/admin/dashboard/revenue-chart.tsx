@@ -67,78 +67,86 @@ export function RevenueChart({
         {periodTotal === 0 ? (
           <EmptyState>No payments recorded in the last 7 days.</EmptyState>
         ) : (
-          <svg
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            className="h-auto w-full"
-            role="img"
-            aria-label={`Revenue for the last 7 days, ${formatCurrency(periodTotal, currency)} total`}
-          >
-            <defs>
-              <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
+          // Fixed viewBox (720×240) means the chart's own geometry never
+          // recalculates — this wrapper just controls how tall a box that
+          // geometry gets scaled into. preserveAspectRatio="meet" (the SVG
+          // default, set explicitly here) means it scales without distortion
+          // and centers itself if the box's ratio doesn't exactly match 3:1.
+          <div className="h-[280px] sm:h-[320px] lg:h-[360px]">
+            <svg
+              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              preserveAspectRatio="xMidYMid meet"
+              className="h-full w-full"
+              role="img"
+              aria-label={`Revenue for the last 7 days, ${formatCurrency(periodTotal, currency)} total`}
+            >
+              <defs>
+                <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
 
-            {[0, 1, 2, 3].map((tick) => {
-              const value = step * tick
-              const y = PAD.top + INNER_H * (1 - tick / 3)
-              return (
-                <g key={tick}>
-                  <line
-                    x1={PAD.left}
-                    x2={WIDTH - PAD.right}
-                    y1={y}
-                    y2={y}
-                    className="stroke-border"
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={PAD.left - 10}
-                    y={y + 4}
-                    textAnchor="end"
-                    className="fill-muted-foreground text-[11px] tabular-nums"
-                  >
-                    {formatCurrencyCompact(value, currency)}
-                  </text>
-                </g>
-              )
-            })}
+              {[0, 1, 2, 3].map((tick) => {
+                const value = step * tick
+                const y = PAD.top + INNER_H * (1 - tick / 3)
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={PAD.left}
+                      x2={WIDTH - PAD.right}
+                      y1={y}
+                      y2={y}
+                      className="stroke-border"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={PAD.left - 10}
+                      y={y + 4}
+                      textAnchor="end"
+                      className="fill-muted-foreground text-[11px] tabular-nums"
+                    >
+                      {formatCurrencyCompact(value, currency)}
+                    </text>
+                  </g>
+                )
+              })}
 
-            <path d={area} fill="url(#revenue-fill)" />
-            <path
-              d={line}
-              fill="none"
-              stroke="var(--primary)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {points.map((point, i) => (
-              <circle
-                key={series[i].date}
-                cx={point.x}
-                cy={point.y}
-                r="3"
-                fill="var(--background)"
+              <path d={area} fill="url(#revenue-fill)" />
+              <path
+                d={line}
+                fill="none"
                 stroke="var(--primary)"
                 strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-            ))}
 
-            {series.map((point, i) => (
-              <text
-                key={point.date}
-                x={points[i].x}
-                y={HEIGHT - 8}
-                textAnchor="middle"
-                className="fill-muted-foreground text-[11px]"
-              >
-                {formatWeekdayShort(point.date)}
-              </text>
-            ))}
-          </svg>
+              {points.map((point, i) => (
+                <circle
+                  key={series[i].date}
+                  cx={point.x}
+                  cy={point.y}
+                  r="3"
+                  fill="var(--background)"
+                  stroke="var(--primary)"
+                  strokeWidth="2"
+                />
+              ))}
+
+              {series.map((point, i) => (
+                <text
+                  key={point.date}
+                  x={points[i].x}
+                  y={HEIGHT - 8}
+                  textAnchor="middle"
+                  className="fill-muted-foreground text-[11px]"
+                >
+                  {formatWeekdayShort(point.date)}
+                </text>
+              ))}
+            </svg>
+          </div>
         )}
       </CardContent>
     </Card>

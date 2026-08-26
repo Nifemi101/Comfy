@@ -53,9 +53,12 @@ function StatusTabs({ status, q }: { status?: BookingStatus; q?: string }) {
   ]
 
   return (
+    // flex-nowrap + overflow-x-auto instead of flex-wrap: with 6 tabs, wrapping
+    // means an ugly two-line block on a 375px screen. A horizontal scroll strip
+    // is the more familiar mobile pattern for this many filter chips.
     <nav
       aria-label="Filter bookings by status"
-      className="flex flex-wrap items-center gap-1"
+      className="flex flex-nowrap items-center gap-1 overflow-x-auto"
     >
       {tabs.map((tab) => (
         <Link
@@ -67,7 +70,7 @@ function StatusTabs({ status, q }: { status?: BookingStatus; q?: string }) {
               variant: tab.key === status ? "secondary" : "ghost",
               size: "sm",
             }),
-            "font-normal text-muted-foreground aria-[current]:font-medium aria-[current]:text-foreground"
+            "shrink-0 font-normal text-muted-foreground aria-[current]:font-medium aria-[current]:text-foreground"
           )}
         >
           {tab.label}
@@ -248,6 +251,53 @@ function BookingsTable({
   )
 }
 
+function BookingCard({
+  booking,
+  currency,
+}: {
+  booking: BookingListRow
+  currency: string
+}) {
+  const nights = nightsBetween(booking.check_in, booking.check_out)
+
+  return (
+    <Link
+      href={`/admin/bookings/${booking.id}`}
+      className="block rounded-xl border p-4 transition-colors hover:bg-muted/60"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-medium tabular-nums">{bookingReference(booking.id)}</span>
+        <PaymentStatusBadge status={booking.payment_status} />
+      </div>
+
+      <div className="mt-2 space-y-0.5">
+        <p className="text-sm">{booking.guest_name ?? "Unknown guest"}</p>
+        <p className="text-xs text-muted-foreground">
+          {booking.room_type_name ?? "—"}
+          {booking.room_number ? ` · Room ${booking.room_number}` : " · Unassigned"}
+        </p>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span className="tabular-nums">
+          {formatDateShort(booking.check_in)} – {formatDateShort(booking.check_out)}
+        </span>
+        <span>
+          {nights} {nights === 1 ? "night" : "nights"} · {booking.guests_count}{" "}
+          {booking.guests_count === 1 ? "guest" : "guests"}
+        </span>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="text-sm font-medium tabular-nums">
+          {formatCurrency(booking.total_amount, currency)}
+        </span>
+        <BookingStatusBadge status={booking.status} />
+      </div>
+    </Link>
+  )
+}
+
 export function BookingsList({
   rows,
   total,
@@ -263,9 +313,9 @@ export function BookingsList({
         <SearchForm status={status} q={q} />
       </div>
 
-      <Card>
-        <CardContent>
-          {rows.length === 0 ? (
+      {rows.length === 0 ? (
+        <Card>
+          <CardContent>
             <EmptyState>
               {status || q ? (
                 <>
@@ -281,11 +331,23 @@ export function BookingsList({
                 "No bookings yet. They will appear here as guests reserve rooms."
               )}
             </EmptyState>
-          ) : (
-            <BookingsTable rows={rows} currency={currency} />
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <Card className="hidden md:block">
+            <CardContent>
+              <BookingsTable rows={rows} currency={currency} />
+            </CardContent>
+          </Card>
+
+          <div className="space-y-3 md:hidden">
+            {rows.map((booking) => (
+              <BookingCard key={booking.id} booking={booking} currency={currency} />
+            ))}
+          </div>
+        </>
+      )}
 
       <Pagination status={status} q={q} page={page} total={total} />
     </div>

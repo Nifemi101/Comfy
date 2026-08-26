@@ -19,12 +19,12 @@ export function HotelProfileForm({ profile }: { profile: HotelProfile }) {
       </CardHeader>
       <CardContent>
         <form action={formAction} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 sm:col-span-2">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2 md:col-span-2">
               <Label htmlFor="name">Hotel name</Label>
               <Input id="name" name="name" defaultValue={profile.name} required />
             </div>
-            <div className="space-y-2 sm:col-span-2">
+            <div className="space-y-2 md:col-span-2">
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
@@ -33,7 +33,7 @@ export function HotelProfileForm({ profile }: { profile: HotelProfile }) {
                 defaultValue={profile.description ?? ""}
               />
             </div>
-            <div className="space-y-2 sm:col-span-2">
+            <div className="space-y-2 md:col-span-2">
               <Label htmlFor="address">Address</Label>
               <Input id="address" name="address" defaultValue={profile.address ?? ""} />
             </div>
@@ -55,7 +55,6 @@ export function HotelProfileForm({ profile }: { profile: HotelProfile }) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="check_in_time">Check-in time</Label>
-              {/* Postgres `time` comes back as "14:00:00" — trim to "14:00" for the input */}
               <Input
                 id="check_in_time"
                 name="check_in_time"

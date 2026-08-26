@@ -31,9 +31,12 @@ function StatusTabs({
   ]
 
   return (
+    // Same fix as the Bookings status tabs — 5 tabs with count badges will
+    // wrap into a messy two-line block below ~400px. A horizontal scroll
+    // strip keeps it one clean row at every width.
     <nav
       aria-label="Filter rooms by status"
-      className="flex flex-wrap items-center gap-1"
+      className="flex flex-nowrap items-center gap-1 overflow-x-auto"
     >
       {tabs.map((tab) => (
         <Link
@@ -45,7 +48,7 @@ function StatusTabs({
               variant: tab.key === status ? "secondary" : "ghost",
               size: "sm",
             }),
-            "font-normal text-muted-foreground aria-[current]:font-medium aria-[current]:text-foreground"
+            "shrink-0 font-normal text-muted-foreground aria-[current]:font-medium aria-[current]:text-foreground"
           )}
         >
           {tab.label}
@@ -134,6 +137,60 @@ function RoomsTable({
   )
 }
 
+function RoomCard({
+  room,
+  currency,
+}: {
+  room: RoomListRow
+  currency: string
+}) {
+  return (
+    <div className="rounded-xl border p-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-medium tabular-nums">Room {room.room_number}</span>
+        {/* The status select stays fully interactive on mobile — this isn't
+            a read-only badge like Bookings' cards, changing status is the
+            single most common action on this page. */}
+        <RoomStatusSelect roomId={room.id} status={room.status} />
+      </div>
+
+      <div className="mt-2 space-y-0.5">
+        <p className="text-sm">{room.room_type_name ?? "—"}</p>
+        <p className="text-xs text-muted-foreground">
+          {[
+            room.bed_type,
+            room.capacity
+              ? `${room.capacity} ${room.capacity === 1 ? "guest" : "guests"}`
+              : null,
+            room.floor != null ? `Floor ${room.floor}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+
+      {room.occupant ? (
+        <p className="mt-3 text-xs text-muted-foreground">
+          <Link
+            href={`/admin/bookings/${room.occupant.bookingId}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {room.occupant.guestName ?? "Unknown guest"}
+          </Link>{" "}
+          · Until {formatDateShort(room.occupant.checkOut)}
+        </p>
+      ) : null}
+
+      <div className="mt-3 flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">Rate / night</span>
+        <span className="text-sm font-medium tabular-nums">
+          {room.base_price === null ? "—" : formatCurrency(room.base_price, currency)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function RoomsList({
   rows,
   counts,
@@ -151,9 +208,9 @@ export function RoomsList({
     <div className="space-y-4">
       <StatusTabs status={status} counts={counts} total={total} />
 
-      <Card>
-        <CardContent>
-          {rows.length === 0 ? (
+      {rows.length === 0 ? (
+        <Card>
+          <CardContent>
             <EmptyState>
               {status ? (
                 <>
@@ -169,11 +226,23 @@ export function RoomsList({
                 "No rooms yet. Add room types and rooms to start tracking availability."
               )}
             </EmptyState>
-          ) : (
-            <RoomsTable rows={rows} currency={currency} />
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <Card className="hidden md:block">
+            <CardContent>
+              <RoomsTable rows={rows} currency={currency} />
+            </CardContent>
+          </Card>
+
+          <div className="space-y-3 md:hidden">
+            {rows.map((room) => (
+              <RoomCard key={room.id} room={room} currency={currency} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

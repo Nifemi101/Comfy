@@ -18,7 +18,7 @@ export function HotelRegionalForm({ settings }: { settings: HotelSettingsRow }) 
       </CardHeader>
       <CardContent>
         <form action={formAction} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="currency">Currency code</Label>
               <Input id="currency" name="currency" defaultValue={settings.currency} maxLength={3} required />

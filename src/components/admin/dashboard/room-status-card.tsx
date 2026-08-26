@@ -21,17 +21,19 @@ export function RoomStatusCard({ rooms }: { rooms: DashboardData["rooms"] }) {
         {rooms.total === 0 ? (
           <EmptyState>Add rooms to see their status here.</EmptyState>
         ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-4 gap-1 sm:gap-2">
             {TILES.map(({ key, label }) => (
               <Link
                 key={key}
                 href={`/admin/rooms?status=${key}`}
-                className="rounded-xl px-3 py-3 transition-colors hover:bg-muted"
+                className="rounded-xl px-2 py-2.5 text-center transition-colors hover:bg-muted sm:px-3 sm:py-3 sm:text-left"
               >
-                <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                <p className="text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">
                   {rooms[key]}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
+                <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground sm:text-xs">
+                  {label}
+                </p>
               </Link>
             ))}
           </div>

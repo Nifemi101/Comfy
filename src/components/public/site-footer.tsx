@@ -1,6 +1,6 @@
 import Link from "next/link"
 import type { PublicHotel } from "@/lib/data/public"
-import { PUBLIC_NAV } from "@/components/public/site-header"
+import { PUBLIC_NAV } from "@/lib/nav"
 
 export function SiteFooter({ hotel }: { hotel: PublicHotel | null }) {
   const name = hotel?.name ?? "Comfy"
